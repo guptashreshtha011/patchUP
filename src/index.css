@@ -1,0 +1,319 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --wb-bg: #f7f4ee;
+  --wb-surface: #ffffff;
+  --wb-surface-alt: #efece4;
+  --wb-ink: #18181b;
+  --wb-muted: #57534e;
+  --wb-border: #1e1e24;
+  --wb-shadow: #1e1e24;
+  --wb-dot: rgba(30, 30, 36, 0.13);
+  --wb-stripe-a: rgba(30, 30, 36, 0.045);
+  --wb-stripe-b: transparent;
+  --wb-header-bg: rgba(247, 244, 238, 0.92);
+  --wb-btn-dark-bg: #18181b;
+  --wb-btn-dark-fg: #f7f4ee;
+  --wb-accent: #f97316;
+  --wb-accent-soft: #ffedd5;
+  --wb-cobalt: #2563eb;
+  --wb-mint: #10b981;
+}
+
+html.dark {
+  --wb-bg: #15161b;
+  --wb-surface: #1e2028;
+  --wb-surface-alt: #282a34;
+  --wb-ink: #f7f3ea;
+  --wb-muted: #b0aaa3;
+  --wb-border: #524d47;
+  --wb-shadow: #050508;
+  --wb-dot: rgba(255, 240, 204, 0.11);
+  --wb-stripe-a: rgba(255, 244, 214, 0.065);
+  --wb-stripe-b: transparent;
+  --wb-header-bg: rgba(21, 22, 27, 0.94);
+  --wb-btn-dark-bg: #f7f3ea;
+  --wb-btn-dark-fg: #14151a;
+  --wb-accent: #f97316;
+  --wb-accent-soft: rgba(249, 115, 22, 0.22);
+  --wb-cobalt: #60a5fa;
+  --wb-mint: #34d399;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    min-height: 100dvh;
+    background-color: var(--wb-bg);
+    color: var(--wb-ink);
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--wb-muted);
+    opacity: 0.35;
+    border-radius: 9999px;
+  }
+
+  /* Chunky tactile workbench slider */
+  input[type="range"].wb-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 10px;
+    border-radius: 9999px;
+    border: 1.5px solid var(--wb-border);
+    outline: none;
+    background-color: var(--wb-surface-alt);
+  }
+  input[type="range"].wb-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    background: var(--wb-accent);
+    border: 2px solid var(--wb-border);
+    box-shadow: 2px 2px 0px var(--wb-shadow);
+    cursor: pointer;
+    transition: transform 100ms ease;
+  }
+  input[type="range"].wb-slider::-webkit-slider-thumb:active {
+    transform: scale(1.08);
+  }
+  input[type="range"].wb-slider::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    background: var(--wb-accent);
+    border: 2px solid var(--wb-border);
+    box-shadow: 2px 2px 0px var(--wb-shadow);
+    cursor: pointer;
+  }
+}
+
+@keyframes viewPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalSheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@layer utilities {
+  .animate-view-enter {
+    animation: viewPopIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .animate-modal-fade {
+    animation: modalFadeIn 160ms ease-out both;
+  }
+  .animate-modal-sheet {
+    animation: modalSheetUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Tactile paper / workbench card system */
+  .wb-card {
+    background-color: var(--wb-surface);
+    border: 1.5px solid var(--wb-border);
+    box-shadow: 3px 3px 0px var(--wb-shadow);
+  }
+  .wb-card-alt {
+    background-color: var(--wb-surface-alt);
+    border: 1.5px solid var(--wb-border);
+    box-shadow: 3px 3px 0px var(--wb-shadow);
+  }
+  .wb-card-sm {
+    background-color: var(--wb-surface);
+    border: 1.5px solid var(--wb-border);
+    box-shadow: 2px 2px 0px var(--wb-shadow);
+  }
+  .wb-press {
+    transition: transform 95ms ease, box-shadow 95ms ease, background-color 140ms ease;
+  }
+  .wb-press:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0px 0px 0px var(--wb-shadow);
+  }
+
+  /* Dark-mode neo-brutalist boost: crisper 2px strokes, deeper offset shadows & pegboard dots */
+  html.dark .wb-card {
+    border-width: 2px;
+    border-color: #57524c;
+    box-shadow: 4px 4px 0px #060608, inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  html.dark .wb-card-alt {
+    border-width: 2px;
+    border-color: #524d47;
+    box-shadow: 3px 3px 0px #060608, inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+  html.dark .wb-card-sm {
+    border-width: 1.5px;
+    border-color: #524d47;
+    box-shadow: 3px 3px 0px #060608, inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+  html.dark .wb-btn-dark {
+    border-width: 2px;
+    border-color: #f7f3ea;
+    box-shadow: 3px 3px 0px #060608;
+  }
+  html.dark .wb-btn-accent {
+    border-width: 2px;
+    border-color: #fdba74;
+    box-shadow: 3px 3px 0px #060608;
+  }
+  html.dark .wb-press:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px #060608;
+  }
+  html.dark .wb-dot-grid {
+    background-image: radial-gradient(var(--wb-dot) 1.4px, transparent 1.4px);
+    background-size: 20px 20px;
+  }
+  html.dark .wb-hero-glow {
+    background: radial-gradient(
+      ellipse 85% 65% at 50% 45%,
+      rgba(245, 158, 11, 0.085) 0%,
+      rgba(249, 115, 22, 0.04) 45%,
+      transparent 78%
+    );
+  }
+  html.dark .wb-card-featured {
+    box-shadow: 4px 4px 0px #060608, 0 0 0 1px rgba(245, 158, 11, 0.22);
+  }
+  html.dark .wb-bottom-nav {
+    border-top-width: 2px;
+    border-top-color: #46423d;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.42);
+  }
+
+  .wb-ink {
+    color: var(--wb-ink);
+  }
+  .wb-muted {
+    color: var(--wb-muted);
+  }
+  .wb-surface {
+    background-color: var(--wb-surface);
+  }
+  .wb-surface-alt {
+    background-color: var(--wb-surface-alt);
+  }
+  .wb-bg {
+    background-color: var(--wb-bg);
+  }
+  .wb-border {
+    border-color: var(--wb-border);
+  }
+  .wb-btn-dark {
+    background-color: var(--wb-btn-dark-bg);
+    color: var(--wb-btn-dark-fg);
+    border: 1.5px solid var(--wb-border);
+    box-shadow: 2px 2px 0px var(--wb-shadow);
+  }
+  .wb-btn-accent {
+    background-color: var(--wb-accent);
+    color: #ffffff;
+    border: 1.5px solid var(--wb-border);
+    box-shadow: 3px 3px 0px var(--wb-shadow);
+  }
+  .wb-dot-grid {
+    background-image: radial-gradient(var(--wb-dot) 1.25px, transparent 1.25px);
+    background-size: 20px 20px;
+  }
+  .wb-stripes {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--wb-stripe-a) 0px,
+      var(--wb-stripe-a) 9px,
+      var(--wb-stripe-b) 9px,
+      var(--wb-stripe-b) 18px
+    );
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Android / mobile safe-area inset helpers */
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .pl-safe {
+    padding-left: env(safe-area-inset-left, 0px);
+  }
+  .pr-safe {
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+  .safe-px {
+    padding-left: max(1rem, env(safe-area-inset-left, 0px));
+    padding-right: max(1rem, env(safe-area-inset-right, 0px));
+  }
+  .header-offset {
+    padding-top: calc(4rem + env(safe-area-inset-top, 0px));
+  }
+  .header-sticky-top {
+    top: env(safe-area-inset-top, 0px);
+  }
+  .bottom-nav-offset {
+    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  }
+  .bottom-action-offset {
+    bottom: calc(4.85rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Transparent WebView window while ML Kit live barcode scanner runs behind it */
+body.barcode-scanner-active {
+  visibility: hidden !important;
+  background: transparent !important;
+  background-image: none !important;
+}
+html:has(body.barcode-scanner-active),
+html.barcode-scanner-active {
+  background: transparent !important;
+  background-image: none !important;
+}
+body.barcode-scanner-active .barcode-scanner-ui {
+  visibility: visible !important;
+}
