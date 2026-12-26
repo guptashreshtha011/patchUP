@@ -10,6 +10,7 @@ export interface ReverseGeocodeResult {
 interface DeviceSettingsPlugin {
   openLocationSettings(): Promise<void>;
   openAppSettings(): Promise<void>;
+  setStatusBarStyle(options: { darkIcons: boolean; backgroundColor?: string }): Promise<void>;
   reverseGeocode(options: { lat: number; lng: number }): Promise<ReverseGeocodeResult>;
 }
 
@@ -33,6 +34,18 @@ export async function openAppPermissionSettings(): Promise<boolean> {
     return true;
   } catch {
     return false;
+  }
+}
+
+export async function applyNativeStatusBarStyle(
+  darkIcons: boolean,
+  backgroundColor?: string
+): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return;
+  try {
+    await DeviceSettings.setStatusBarStyle({ darkIcons, backgroundColor });
+  } catch {
+    // ignore on unsupported devices
   }
 }
 

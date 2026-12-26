@@ -3,9 +3,11 @@ import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { Loader2 } from 'lucide-react';
 import { BottomNav } from './components/layout/BottomNav';
+import { SettingsDrawer } from './components/SettingsDrawer';
 import { SearchModal } from './components/search/SearchModal';
 import { ToolRenderer } from './components/ToolRenderer';
 import { useTheme } from './hooks/useTheme';
+import { useUiMode } from './hooks/useUiMode';
 import { DeviceCapabilitiesProvider } from './hooks/useDeviceCapabilities';
 import { useToolStorage } from './hooks/useToolStorage';
 import { dispatchTopBackHandler } from './lib/backButtonStack';
@@ -19,7 +21,8 @@ const VaultView = lazy(() => import('./pages/VaultView'));
 const CaptureSheet = lazy(() => import('./components/CaptureSheet'));
 
 export function App() {
-  const { theme, toggleTheme } = useTheme();
+  const { uiMode, setUiMode } = useUiMode();
+  const { theme, toggleTheme } = useTheme(uiMode === 'professional');
   const [activeTab, setActiveTab] = useState<TabId>('home');
   const [selectedCategory, setSelectedCategory] = useState<ToolCategoryId | 'all'>('all');
   const [activeTool, setActiveTool] = useState<UtilityTool | null>(null);
@@ -28,6 +31,7 @@ export function App() {
   const [sharedSourceLabel, setSharedSourceLabel] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [captureOpen, setCaptureOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const navStateRef = useRef({ searchOpen, activeTool, activeTab });
   navStateRef.current = { searchOpen, activeTool, activeTab };
@@ -168,8 +172,10 @@ export function App() {
           ) : activeTab === 'home' ? (
             <HomeView
               theme={theme}
+              uiMode={uiMode}
               onToggleTheme={toggleTheme}
               onOpenSearch={() => setSearchOpen(true)}
+              onOpenSettings={() => setSettingsOpen(true)}
               detectedFiles={detectedFiles}
               sharedSourceLabel={sharedSourceLabel}
               favoriteIds={favorites}
@@ -203,6 +209,7 @@ export function App() {
               recentIds={recents}
               favoriteIds={favorites}
               initialSubTab={activeTab === 'favorites' ? 'favorites' : 'recent'}
+              uiMode={uiMode}
               onClearRecents={clearRecents}
               onOpenTool={(tool) => handleOpenTool(tool)}
               onToggleFavorite={toggleFavorite}
@@ -224,6 +231,15 @@ export function App() {
           <CaptureSheet open={captureOpen} onClose={() => setCaptureOpen(false)} />
         </Suspense>
       )}
+
+      <SettingsDrawer
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        uiMode={uiMode}
+        onChangeUiMode={setUiMode}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
 
       <SearchModal
         open={searchOpen}

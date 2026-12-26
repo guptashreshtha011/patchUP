@@ -136,19 +136,19 @@ export function ToolIconBadge({ icon, category, size = 'md' }: ToolIconBadgeProp
           '--dt-border-dark': p.borderDark,
         } as React.CSSProperties
       }
-      className={`relative flex shrink-0 items-center justify-center border-[1.5px] bg-[var(--dt-bg)] border-[var(--dt-border)] text-[var(--dt-primary)] dark:bg-[var(--dt-bg-dark)] dark:border-[var(--dt-border-dark)] dark:text-[var(--dt-primary-dark)] ${boxClass}`}
+      className={`wb-tool-icon-badge relative flex shrink-0 items-center justify-center border-[1.5px] bg-[var(--dt-bg)] border-[var(--dt-border)] text-[var(--dt-primary)] dark:bg-[var(--dt-bg-dark)] dark:border-[var(--dt-border-dark)] dark:text-[var(--dt-primary-dark)] ${boxClass}`}
     >
       {/* Secondary duotone inner highlight shape */}
       <span
         aria-hidden="true"
         style={{ backgroundColor: p.accentHex }}
-        className="pointer-events-none absolute bottom-1.5 left-1.5 h-3.5 w-3.5 rounded-md opacity-35"
+        className="wb-tool-icon-highlight pointer-events-none absolute bottom-1.5 left-1.5 h-3.5 w-3.5 rounded-md opacity-35"
       />
       {/* Crisp accent corner pop dot */}
       <span
         aria-hidden="true"
         style={{ backgroundColor: p.accentHex }}
-        className="pointer-events-none absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-[1.5px] border-[var(--wb-border)]"
+        className="wb-tool-icon-dot pointer-events-none absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-[1.5px] border-[var(--wb-border)]"
       />
       <Icon className={`relative z-10 ${iconClass}`} strokeWidth={2.2} />
     </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Clock, Paperclip, Star, Trash2 } from 'lucide-react';
+import type { UiMode } from '../hooks/useUiMode';
 import { TOOL_MAP } from '../registry/toolRegistry';
 import type { UtilityTool } from '../types/tool';
 import { ToolCard } from '../components/tools/ToolCard';
@@ -8,6 +9,7 @@ interface RecentsViewProps {
   recentIds: string[];
   favoriteIds: string[];
   initialSubTab?: 'recent' | 'favorites';
+  uiMode?: UiMode;
   onClearRecents: () => void;
   onOpenTool: (tool: UtilityTool) => void;
   onToggleFavorite: (toolId: string) => void;
@@ -18,6 +20,7 @@ export function RecentsView({
   recentIds,
   favoriteIds,
   initialSubTab = 'recent',
+  uiMode = 'default',
   onClearRecents,
   onOpenTool,
   onToggleFavorite,
@@ -108,9 +111,13 @@ export function RecentsView({
             <div className="mx-auto mb-4 flex h-14 w-14 -rotate-6 items-center justify-center rounded-2xl border-[1.5px] border-[var(--wb-border)] bg-amber-300 text-zinc-950 shadow-[3px_3px_0px_var(--wb-shadow)]">
               <Paperclip className="h-6 w-6" strokeWidth={2.3} />
             </div>
-            <h2 className="text-[16px] font-black wb-ink">Nothing on the bench yet.</h2>
+            <h2 className="text-[16px] font-black wb-ink">
+              {uiMode === 'professional' ? 'No recent files' : 'Nothing on the bench yet.'}
+            </h2>
             <p className="mx-auto mt-1.5 max-w-xs text-[12.5px] font-medium leading-relaxed wb-muted">
-              Tools you open will park right here so you can jump back in.
+              {uiMode === 'professional'
+                ? 'Files you open or edit will appear here.'
+                : 'Tools you open will park right here so you can jump back in.'}
             </p>
           </div>
         )

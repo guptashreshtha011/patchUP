@@ -11,6 +11,7 @@ import {
   Inbox,
   X,
 } from 'lucide-react';
+import type { UiMode } from '../hooks/useUiMode';
 import { readTextFromClipboard } from '../lib/native';
 import { resolveFileMimeType } from '../lib/shareIntentHandler';
 import { getToolIcon } from '../lib/toolIcons';
@@ -22,6 +23,7 @@ interface SmartFileDetectorProps {
   onFilesChange: (files: File[]) => void;
   onSelectTool: (tool: UtilityTool, files: File[]) => void;
   sourceLabel?: string | null;
+  uiMode?: UiMode;
 }
 
 const FORMAT_STICKERS = [
@@ -108,6 +110,7 @@ export function SmartFileDetector({
   onFilesChange,
   onSelectTool,
   sourceLabel,
+  uiMode = 'default',
 }: SmartFileDetectorProps) {
   const [dragging, setDragging] = useState(false);
   const [pasteError, setPasteError] = useState<string | null>(null);
@@ -205,7 +208,7 @@ export function SmartFileDetector({
         setDragging(false);
         handleIncoming(e.dataTransfer.files);
       }}
-      className={`wb-card wb-card-featured overflow-hidden rounded-3xl transition-transform duration-150 ${
+      className={`wb-card wb-card-featured home-dropzone overflow-hidden rounded-3xl transition-transform duration-150 ${
         dragging ? 'scale-[1.01] ring-4 ring-orange-400/40' : ''
       }`}
     >
@@ -229,7 +232,9 @@ export function SmartFileDetector({
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-[17px] font-black tracking-tight wb-ink">Toss it here</h2>
+              <h2 className="text-[17px] font-black tracking-tight wb-ink">
+                {uiMode === 'professional' ? 'Import a file' : 'Toss it here'}
+              </h2>
               {files.length > 0 && (
                 <button
                   type="button"
@@ -241,7 +246,9 @@ export function SmartFileDetector({
               )}
             </div>
             <p className="mt-0.5 text-[12.5px] font-medium leading-snug wb-muted">
-              Toss a file in. We&apos;ll sort out the rest.
+              {uiMode === 'professional'
+                ? 'Select a PDF, image, or document to get started'
+                : "Toss a file in. We'll sort out the rest."}
             </p>
           </div>
         </div>

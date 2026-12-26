@@ -59,7 +59,7 @@ export function ToolCard({
         >
           <ToolIconBadge icon={tool.icon} category={tool.category} size="md" />
 
-          <h3 className="mt-3 line-clamp-1 pr-6 text-[13px] font-bold tracking-tight wb-ink">
+          <h3 className="mt-3 line-clamp-2 pr-4 text-[13px] font-bold leading-tight tracking-tight wb-ink">
             {tool.title}
           </h3>
           <p className="mt-0.5 line-clamp-2 text-[11px] font-medium leading-snug wb-muted">

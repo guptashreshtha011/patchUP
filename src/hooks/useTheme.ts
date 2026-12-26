@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { applyNativeStatusBarStyle } from '../lib/deviceSettings';
 
 export type WorkbenchTheme = 'light' | 'dark';
 
@@ -14,30 +15,34 @@ function readInitialTheme(): WorkbenchTheme {
   return 'light';
 }
 
-export function useTheme() {
+export function useTheme(forceLight = false) {
   const [theme, setTheme] = useState<WorkbenchTheme>(readInitialTheme);
+  const effectiveTheme: WorkbenchTheme = forceLight ? 'light' : theme;
 
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === 'dark') {
+    if (effectiveTheme === 'dark') {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
     }
+    const bgColor = forceLight ? '#F5F5F3' : effectiveTheme === 'dark' ? '#15161B' : '#F7F4EE';
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dark' ? '#121215' : '#F7F4EE');
+      metaTheme.setAttribute('content', bgColor);
     }
+    void applyNativeStatusBarStyle(effectiveTheme === 'light', bgColor);
     try {
       window.localStorage.setItem(THEME_KEY, theme);
     } catch {
       // Ignore storage issues
     }
-  }, [theme]);
+  }, [theme, effectiveTheme, forceLight]);
 
   const toggleTheme = useCallback(() => {
+    if (forceLight) return;
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
-  }, []);
+  }, [forceLight]);
 
-  return { theme, setTheme, toggleTheme };
+  return { theme: effectiveTheme, savedTheme: theme, setTheme, toggleTheme };
 }

@@ -19,7 +19,7 @@ export function Oct8Mark({ size = 'sm', showPrefix = false, className = '' }: Oc
       )}
       <span className="inline-flex items-start font-black tracking-tight leading-none">
         <span className="text-[#111111] dark:text-white">OCT</span>
-        <span className="text-[#FF5500]">8</span>
+        <span className="oct8-accent text-[#FF5500]">8</span>
         <svg
           width={starSize}
           height={starSize}
@@ -28,9 +28,9 @@ export function Oct8Mark({ size = 'sm', showPrefix = false, className = '' }: Oc
           aria-hidden="true"
           className="ml-0.5 -mt-0.5 shrink-0"
         >
-          <line x1="12" y1="2.5" x2="12" y2="21.5" stroke="#FF5500" strokeWidth="3.6" strokeLinecap="round" />
-          <line x1="3.8" y1="7.25" x2="20.2" y2="16.75" stroke="#FF5500" strokeWidth="3.6" strokeLinecap="round" />
-          <line x1="20.2" y1="7.25" x2="3.8" y2="16.75" stroke="#FF5500" strokeWidth="3.6" strokeLinecap="round" />
+          <line x1="12" y1="2.5" x2="12" y2="21.5" stroke="#FF5500" strokeWidth="3.6" strokeLinecap="round" className="oct8-accent" />
+          <line x1="3.8" y1="7.25" x2="20.2" y2="16.75" stroke="#FF5500" strokeWidth="3.6" strokeLinecap="round" className="oct8-accent" />
+          <line x1="20.2" y1="7.25" x2="3.8" y2="16.75" stroke="#FF5500" strokeWidth="3.6" strokeLinecap="round" className="oct8-accent" />
         </svg>
       </span>
     </span>

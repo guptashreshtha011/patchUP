@@ -141,6 +141,7 @@ export function ToolsView({
               <button
                 key={category.id}
                 type="button"
+                data-active={active ? 'true' : undefined}
                 onClick={() => onSelectCategory(category.id)}
                 className={`wb-press min-h-[40px] shrink-0 rounded-full border-[1.5px] px-3.5 text-[12px] font-bold tabular-nums ${
                   active
@@ -188,7 +189,7 @@ export function ToolsView({
                 backgroundColor: 'var(--wb-surface-alt)',
                 borderBottomColor: 'var(--wb-border)',
               }}
-              className="h-36 w-full overflow-hidden border-b-[1.5px] wb-ink sm:h-40"
+              className="wb-hero-illustration h-36 w-full overflow-hidden border-b-[1.5px] wb-ink sm:h-40"
             >
               <HeroIllustration toolId={heroTool.id} category={heroTool.category} />
             </div>
@@ -202,7 +203,7 @@ export function ToolsView({
                     style={{
                       backgroundColor: heroPalette.accentHex,
                     }}
-                    className="inline-flex rounded-full border-[1.5px] border-[#1E1E24] px-2 py-0.5 text-[9.5px] font-black uppercase tracking-wider text-zinc-950"
+                    className="tools-featured-badge inline-flex rounded-full border-[1.5px] border-[#1E1E24] px-2 py-0.5 text-[9.5px] font-black uppercase tracking-wider text-zinc-950"
                   >
                     Featured
                   </span>

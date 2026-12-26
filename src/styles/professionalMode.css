@@ -1,0 +1,268 @@
+/* ==========================================================================
+   Professional UI Mode — Flat Monochrome Block System (Day Mode Only)
+   Strictly scoped under :root[data-ui-mode="professional"].
+   Does NOT modify Default neo-brutalist styles or touch html/body overflow.
+   ========================================================================== */
+
+:root[data-ui-mode="professional"] {
+  --wb-bg: #f5f5f3;
+  --wb-surface: #ffffff;
+  --wb-surface-alt: #ecece8;
+  --wb-ink: #111111;
+  --wb-muted: #6b6b68;
+  --wb-border: rgba(17, 17, 17, 0.07);
+  --wb-shadow: transparent;
+  --wb-dot: transparent;
+  --wb-stripe-a: transparent;
+  --wb-stripe-b: transparent;
+  --wb-header-bg: rgba(245, 245, 243, 0.94);
+  --wb-btn-dark-bg: #1a1a1a;
+  --wb-btn-dark-fg: #ffffff;
+  --wb-accent: #1a1a1a;
+  --wb-accent-soft: #ecece8;
+  --wb-cobalt: #1a1a1a;
+  --wb-mint: #1a1a1a;
+}
+
+/* Remove playful workbench textures */
+:root[data-ui-mode="professional"] .wb-dot-grid,
+:root[data-ui-mode="professional"] .wb-stripes {
+  background-image: none !important;
+}
+
+:root[data-ui-mode="professional"] .wb-stripes {
+  background-color: #ecece8 !important;
+}
+
+/* Flat Architectural Block Cards (Zero shadows, subtle 1px hairline) */
+:root[data-ui-mode="professional"] .wb-card {
+  background-color: #ffffff !important;
+  border: 1px solid rgba(17, 17, 17, 0.07) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+  transition: transform 140ms ease, background-color 140ms ease;
+}
+
+:root[data-ui-mode="professional"] .wb-card-alt,
+:root[data-ui-mode="professional"] .wb-card-sm {
+  background-color: #ffffff !important;
+  border: 1px solid rgba(17, 17, 17, 0.07) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  transition: transform 140ms ease, background-color 140ms ease;
+}
+
+/* Search bars & inset blocks use flat light stone */
+:root[data-ui-mode="professional"] button[aria-label="Find a tool"],
+:root[data-ui-mode="professional"] button[aria-label="Search tools"] {
+  background-color: #ecece8 !important;
+  border-color: transparent !important;
+  border-radius: 9999px !important;
+}
+
+/* Primary & Dark Buttons -> Solid Matte Charcoal (#1A1A1A), zero shadow */
+:root[data-ui-mode="professional"] .wb-btn-accent,
+:root[data-ui-mode="professional"] .wb-btn-dark {
+  background: #1a1a1a !important;
+  background-color: #1a1a1a !important;
+  color: #ffffff !important;
+  border: 1px solid #1a1a1a !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  transition: transform 140ms ease, opacity 140ms ease;
+}
+
+:root[data-ui-mode="professional"] .wb-press:active {
+  transform: scale(0.985) !important;
+  box-shadow: none !important;
+}
+
+/* Neutralize funky UI chrome colors (keep tool icon badges & illustrations vibrant) */
+:root[data-ui-mode="professional"] .wb-hero-sticker {
+  transform: rotate(0deg) !important;
+  background-color: #1a1a1a !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+:root[data-ui-mode="professional"] .home-hero-banner,
+:root[data-ui-mode="professional"] .wb-hero-glow {
+  display: none !important;
+}
+
+/* Architectural straight alignment — remove all playful neo-brutalist tilts */
+:root[data-ui-mode="professional"] [class*="rotate-"],
+:root[data-ui-mode="professional"] .home-dropzone {
+  transform: none !important;
+}
+
+/* Calm monochrome status pills, badges & active filters */
+:root[data-ui-mode="professional"] [class*="bg-orange-500"],
+:root[data-ui-mode="professional"] [class*="bg-[#FF5500]"],
+:root[data-ui-mode="professional"] [data-active="true"] {
+  background-color: #1a1a1a !important;
+  color: #ffffff !important;
+  border-color: #1a1a1a !important;
+  box-shadow: none !important;
+}
+
+:root[data-ui-mode="professional"] [class*="text-orange-500"],
+:root[data-ui-mode="professional"] [class*="text-[#FF5500]"] {
+  color: #111111 !important;
+}
+
+:root[data-ui-mode="professional"] .tools-featured-badge {
+  background-color: #1a1a1a !important;
+  color: #ffffff !important;
+  border: 1px solid #1a1a1a !important;
+  border-radius: 9999px !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+:root[data-ui-mode="professional"] [class*="bg-orange-400"],
+:root[data-ui-mode="professional"] [class*="bg-orange-300"],
+:root[data-ui-mode="professional"] [class*="bg-orange-200"],
+:root[data-ui-mode="professional"] [class*="bg-orange-100"],
+:root[data-ui-mode="professional"] [class*="bg-yellow-"],
+:root[data-ui-mode="professional"] [class*="bg-amber-300"],
+:root[data-ui-mode="professional"] [class*="bg-amber-200"],
+:root[data-ui-mode="professional"] [class*="bg-amber-100"],
+:root[data-ui-mode="professional"] [class*="bg-sky-100"],
+:root[data-ui-mode="professional"] [class*="bg-blue-"],
+:root[data-ui-mode="professional"] [class*="bg-indigo-"],
+:root[data-ui-mode="professional"] [class*="bg-violet-"],
+:root[data-ui-mode="professional"] [class*="bg-purple-"],
+:root[data-ui-mode="professional"] [class*="bg-pink-"],
+:root[data-ui-mode="professional"] [class*="bg-fuchsia-"],
+:root[data-ui-mode="professional"] [class*="bg-cyan-"],
+:root[data-ui-mode="professional"] [class*="bg-teal-"],
+:root[data-ui-mode="professional"] [class*="bg-green-"],
+:root[data-ui-mode="professional"] [class*="bg-emerald-100"],
+:root[data-ui-mode="professional"] [class*="bg-emerald-200"],
+:root[data-ui-mode="professional"] [class*="bg-rose-100"],
+:root[data-ui-mode="professional"] [class*="bg-stone-200"] {
+  background-color: #ecece8 !important;
+  color: #1a1a1a !important;
+  border-color: rgba(17, 17, 17, 0.08) !important;
+  box-shadow: none !important;
+}
+
+/* Neutralize bright icon colors inside buttons & chips */
+:root[data-ui-mode="professional"] button [class*="text-blue-"],
+:root[data-ui-mode="professional"] button [class*="text-violet-"],
+:root[data-ui-mode="professional"] button [class*="text-purple-"],
+:root[data-ui-mode="professional"] button [class*="text-emerald-"],
+:root[data-ui-mode="professional"] button [class*="text-cyan-"],
+:root[data-ui-mode="professional"] button [class*="text-amber-"],
+:root[data-ui-mode="professional"] button [class*="text-rose-"],
+:root[data-ui-mode="professional"] button [class*="text-pink-"],
+:root[data-ui-mode="professional"] button [class*="text-indigo-"],
+:root[data-ui-mode="professional"] button [class*="text-teal-"],
+:root[data-ui-mode="professional"] button [class*="text-green-"],
+:root[data-ui-mode="professional"] button [class*="text-yellow-"] {
+  color: #1a1a1a !important;
+}
+
+:root[data-ui-mode="professional"] [data-active="true"] * {
+  color: #ffffff !important;
+}
+
+/* Strip any inline neo-brutalist offset shadows & thick 1.5px/2px borders */
+:root[data-ui-mode="professional"] [class*="shadow-["] {
+  box-shadow: none !important;
+}
+
+:root[data-ui-mode="professional"] [class*="border-[1.5px]"],
+:root[data-ui-mode="professional"] [class*="border-[2px]"],
+:root[data-ui-mode="professional"] [class*="border-[#1E1E24]"] {
+  border-width: 1px !important;
+  border-color: rgba(17, 17, 17, 0.08) !important;
+}
+
+:root[data-ui-mode="professional"] [class*="bg-amber-300/"],
+:root[data-ui-mode="professional"] [class*="bg-orange-500/"] {
+  background-color: #ecece8 !important;
+}
+
+/* Inputs & Sliders */
+:root[data-ui-mode="professional"] input:not([type="range"]):not([type="checkbox"]),
+:root[data-ui-mode="professional"] textarea,
+:root[data-ui-mode="professional"] select {
+  border-color: rgba(17, 17, 17, 0.1) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+
+:root[data-ui-mode="professional"] input[type="range"].wb-slider {
+  border: 1px solid rgba(17, 17, 17, 0.1) !important;
+  background-color: #ecece8 !important;
+}
+
+:root[data-ui-mode="professional"] input[type="range"].wb-slider::-webkit-slider-thumb {
+  background: #1a1a1a !important;
+  border: 2px solid #ffffff !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18) !important;
+}
+
+/* Flat Bottom Navigation Bar */
+:root[data-ui-mode="professional"] .wb-bottom-nav {
+  background-color: #ffffff !important;
+  border-top: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-ui-mode="professional"] .wb-bottom-nav button span.bg-\[\#FF5500\] {
+  background-color: #1a1a1a !important;
+  color: #ffffff !important;
+  border-color: #1a1a1a !important;
+  box-shadow: none !important;
+}
+
+/* Whisper-soft elevation ONLY on floating modals / sheets */
+:root[data-ui-mode="professional"] .animate-modal-sheet,
+:root[data-ui-mode="professional"] aside.wb-bg {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06) !important;
+  border-color: rgba(17, 17, 17, 0.08) !important;
+}
+
+/* Minimalist geometric UP logo in Professional Mode */
+:root[data-ui-mode="professional"] .patchup-logo-default {
+  display: none !important;
+}
+:root[data-ui-mode="professional"] .patchup-logo-pro {
+  display: inline-block !important;
+}
+
+/* Calm monochrome ToolCard icon badges (remove neon bg & corner dot) */
+:root[data-ui-mode="professional"] .wb-tool-icon-badge {
+  background-color: #f0f0ec !important;
+  border: 1px solid rgba(17, 17, 17, 0.07) !important;
+  color: #1a1a1a !important;
+}
+:root[data-ui-mode="professional"] .wb-tool-icon-highlight,
+:root[data-ui-mode="professional"] .wb-tool-icon-dot {
+  display: none !important;
+}
+
+/* Sleek monochrome Hero Illustrations */
+:root[data-ui-mode="professional"] .wb-hero-illustration {
+  background-color: #f0f0ec !important;
+  border-bottom: 1px solid rgba(17, 17, 17, 0.07) !important;
+}
+:root[data-ui-mode="professional"] .wb-hero-illustration svg {
+  filter: grayscale(1) contrast(0.88) opacity(0.86);
+}
+
+/* Neutralize leftover green status dot & OCT8* bright orange accent */
+:root[data-ui-mode="professional"] [class*="bg-emerald-500"] {
+  background-color: #52524e !important;
+  --tw-ring-color: rgba(82, 82, 78, 0.18) !important;
+}
+:root[data-ui-mode="professional"] .oct8-accent {
+  color: #1a1a1a !important;
+  stroke: #1a1a1a !important;
+}

@@ -1,9 +1,10 @@
-import { Brush, Clock, Grid2X2, Moon, Paperclip, Search, Star, Sun } from 'lucide-react';
+import { Brush, ChevronDown, Clock, Grid2X2, Moon, Paperclip, Search, Star, Sun } from 'lucide-react';
 import { Oct8Mark } from '../components/Oct8Mark';
 import { PatchUpLogo } from '../components/PatchUpLogo';
 import { SmartFileDetector } from '../components/SmartFileDetector';
 import { ToolIconBadge } from '../components/tools/ToolIconBadge';
 import type { WorkbenchTheme } from '../hooks/useTheme';
+import type { UiMode } from '../hooks/useUiMode';
 import { getToolIcon } from '../lib/toolIcons';
 import {
   CATEGORY_MAP,
@@ -16,8 +17,10 @@ import type { ToolCategoryId, UtilityTool } from '../types/tool';
 
 interface HomeViewProps {
   theme: WorkbenchTheme;
+  uiMode: UiMode;
   onToggleTheme: () => void;
   onOpenSearch: () => void;
+  onOpenSettings: () => void;
   detectedFiles: File[];
   sharedSourceLabel?: string | null;
   favoriteIds: string[];
@@ -29,8 +32,10 @@ interface HomeViewProps {
 
 export function HomeView({
   theme,
+  uiMode,
   onToggleTheme,
   onOpenSearch,
+  onOpenSettings,
   detectedFiles,
   sharedSourceLabel,
   favoriteIds,
@@ -52,28 +57,36 @@ export function HomeView({
 
   return (
     <div className="animate-view-enter space-y-5">
-      {/* Clean Home-Only Header: Decorative UP Logo + Dark/Light Mode Toggle */}
+      {/* Clean Home-Only Header: Clickable UP Logo (Opens Settings) + Theme Toggle */}
       <header className="flex items-center justify-between gap-3 pt-1">
-        <div className="flex items-center gap-2.5 select-none">
+        <button
+          type="button"
+          onClick={onOpenSettings}
+          aria-label="Open patchUP Settings and Menu"
+          className="flex min-h-[44px] items-center gap-2 rounded-2xl pr-2 text-left transition active:scale-[0.97] select-none"
+        >
           <PatchUpLogo variant="icon" size={34} theme="dark" />
           <span className="text-[17px] tracking-tight wb-ink">
             <span className="font-semibold">patch</span>
             <span className="font-black text-[#FF5500]">UP</span>
           </span>
-        </div>
-
-        <button
-          type="button"
-          onClick={onToggleTheme}
-          aria-label={theme === 'light' ? 'Switch to dark workbench' : 'Switch to light paper'}
-          className="wb-card-sm wb-press flex h-10 w-10 items-center justify-center rounded-xl wb-ink"
-        >
-          {theme === 'light' ? (
-            <Moon className="h-4.5 w-4.5" strokeWidth={2.2} />
-          ) : (
-            <Sun className="h-4.5 w-4.5 text-amber-400" strokeWidth={2.2} />
-          )}
+          <ChevronDown className="h-3.5 w-3.5 wb-muted" strokeWidth={2.5} />
         </button>
+
+        {uiMode !== 'professional' && (
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={theme === 'light' ? 'Switch to dark workbench' : 'Switch to light paper'}
+            className="wb-card-sm wb-press flex h-10 w-10 items-center justify-center rounded-xl wb-ink"
+          >
+            {theme === 'light' ? (
+              <Moon className="h-4.5 w-4.5" strokeWidth={2.2} />
+            ) : (
+              <Sun className="h-4.5 w-4.5 text-amber-400" strokeWidth={2.2} />
+            )}
+          </button>
+        )}
       </header>
 
       {/* Search Bar Directly on Home */}
@@ -88,11 +101,11 @@ export function HomeView({
       </button>
 
       {/* Punchy, Casual Hero Headline with Tilted Sticker Badge */}
-      <section className="pt-1">
+      <section className="home-hero-banner pt-1">
         <h1 className="text-[29px] font-black leading-[1.12] tracking-tight wb-ink sm:text-[34px]">
           Fix, convert &amp; build.
           <span className="mt-1.5 block">
-            <span className="inline-block -rotate-1 rounded-xl border-[2px] border-[var(--wb-border)] bg-amber-300 px-2.5 py-0.5 text-zinc-950 shadow-[3px_3px_0px_var(--wb-shadow)] dark:border-amber-200 dark:shadow-[4px_4px_0px_#060608]">
+            <span className="wb-hero-sticker inline-block -rotate-1 rounded-xl border-[2px] border-[var(--wb-border)] bg-amber-300 px-2.5 py-0.5 text-zinc-950 shadow-[3px_3px_0px_var(--wb-shadow)] dark:border-amber-200 dark:shadow-[4px_4px_0px_#060608]">
               100% on your phone.
             </span>
           </span>
@@ -114,6 +127,7 @@ export function HomeView({
           sourceLabel={sharedSourceLabel}
           onFilesChange={onDetectedFilesChange}
           onSelectTool={(tool, files) => onOpenTool(tool, files)}
+          uiMode={uiMode}
         />
       </div>
 
@@ -243,9 +257,13 @@ export function HomeView({
               <Paperclip className="h-5 w-5" strokeWidth={2.3} />
             </div>
             <div className="min-w-0">
-              <p className="text-[13px] font-extrabold wb-ink">Nothing on the bench yet.</p>
+              <p className="text-[13px] font-extrabold wb-ink">
+                {uiMode === 'professional' ? 'No recent files' : 'Nothing on the bench yet.'}
+              </p>
               <p className="mt-0.5 text-[11.5px] font-medium leading-snug wb-muted">
-                Files you open will park right here so you can jump back in.
+                {uiMode === 'professional'
+                  ? 'Files you open or edit will appear here.'
+                  : 'Files you open will park right here so you can jump back in.'}
               </p>
             </div>
           </div>

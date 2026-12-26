@@ -32,6 +32,32 @@ export function PatchUpLogo({
   const wordmarkColor = theme === 'dark' ? 'text-zinc-100' : 'text-zinc-900';
   const accentTextColor = theme === 'dark' ? 'text-amber-400' : 'text-amber-500';
 
+  const proSvg = (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 128 128"
+      fill="none"
+      role="img"
+      aria-label="patchUP logo"
+      className="patchup-logo-pro hidden shrink-0"
+    >
+      <rect x="6" y="6" width="116" height="116" rx="28" fill="#1A1A1A" />
+      <text
+        x="64"
+        y="78"
+        textAnchor="middle"
+        fill="#FFFFFF"
+        fontFamily="system-ui, -apple-system, sans-serif"
+        fontSize="48"
+        fontWeight="800"
+        letterSpacing="-2"
+      >
+        UP
+      </text>
+    </svg>
+  );
+
   const iconSvg = (
     <svg
       width={size}
@@ -40,7 +66,7 @@ export function PatchUpLogo({
       fill="none"
       role="img"
       aria-label="patchUP logo"
-      className="shrink-0"
+      className="patchup-logo-default shrink-0"
     >
       <defs>
         <linearGradient id={bgId} x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
@@ -140,7 +166,12 @@ export function PatchUpLogo({
   );
 
   if (variant === 'icon') {
-    return <span className={`inline-flex items-center ${className}`}>{iconSvg}</span>;
+    return (
+      <span className={`inline-flex items-center ${className}`}>
+        {iconSvg}
+        {proSvg}
+      </span>
+    );
   }
 
   const fontSize = Math.max(18, Math.round(size * 0.42));
@@ -148,6 +179,7 @@ export function PatchUpLogo({
   return (
     <div className={`inline-flex items-center gap-3 ${className}`}>
       {iconSvg}
+      {proSvg}
       <span
         style={{ fontSize: `${fontSize}px`, lineHeight: 1 }}
         className={`select-none tracking-tight ${wordmarkColor}`}
