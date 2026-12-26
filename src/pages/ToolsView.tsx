@@ -122,7 +122,7 @@ export function ToolsView({
         style={{ backgroundColor: 'var(--wb-header-bg)' }}
         className="header-sticky-top sticky z-30 -mx-4 border-b-[1.5px] border-[var(--wb-border)] px-4 py-2.5 backdrop-blur-md"
       >
-        <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
+        <div className="no-scrollbar flex touch-pan-x gap-1.5 overflow-x-auto pb-0.5">
           <button
             type="button"
             onClick={() => onSelectCategory('all')}

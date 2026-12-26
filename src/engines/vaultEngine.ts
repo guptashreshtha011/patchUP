@@ -86,6 +86,8 @@ export interface VaultDocumentRecord {
   pinnedQuickAccess?: boolean;
   /** Optional explicit order in Quick Access deck (lower appears first) */
   quickAccessOrder?: number;
+  /** True when card metadata was scanned via NFC */
+  fromNfc?: boolean;
   attachments: VaultAttachmentMeta[];
   createdAt: number;
   updatedAt: number;

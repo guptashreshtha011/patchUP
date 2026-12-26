@@ -4,6 +4,54 @@ const loadBusinessEngine = () => import('../engines/businessEngine');
 
 export const businessTools: UtilityTool[] = [
   {
+    id: 'business-quick-docs',
+    title: 'Quick Docs',
+    description: 'Write, format & edit notes, letters, or .docx files offline and export to PDF or Word.',
+    category: 'business',
+    icon: 'FileText',
+    acceptedMimeTypes: [
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'text/plain',
+      'text/markdown',
+      '.docx',
+      '.md',
+      '.txt',
+    ],
+    keywords: ['docs', 'word', 'docx', 'document', 'editor', 'notes', 'letter', 'pdf', 'markdown'],
+    popular: true,
+    requiresInternet: false,
+    outputType: 'preview',
+    inputs: [],
+    loadProcessor: async () => async () => {
+      throw new Error('Use the Quick Docs editor above.');
+    },
+    customComponent: () => import('../components/interactive/QuickDocs'),
+  },
+  {
+    id: 'business-quick-sheets',
+    title: 'Quick Sheets',
+    description: 'Create & edit spreadsheets with formulas, sorting & charts, then export .xlsx, .csv, or PDF.',
+    category: 'business',
+    icon: 'FileSpreadsheet',
+    acceptedMimeTypes: [
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'application/vnd.ms-excel',
+      'text/csv',
+      '.xlsx',
+      '.xls',
+      '.csv',
+    ],
+    keywords: ['sheets', 'excel', 'xlsx', 'csv', 'spreadsheet', 'table', 'sum', 'budget'],
+    popular: true,
+    requiresInternet: false,
+    outputType: 'preview',
+    inputs: [],
+    loadProcessor: async () => async () => {
+      throw new Error('Use the Quick Sheets editor above.');
+    },
+    customComponent: () => import('../components/interactive/QuickSheets'),
+  },
+  {
     id: 'business-invoice-pdf',
     title: 'Invoice Generator (PDF)',
     description: 'Create PDF invoices with logo, GST split, UPI payment QR & signature offline.',

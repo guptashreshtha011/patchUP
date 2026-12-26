@@ -46,10 +46,11 @@ html.dark {
   body,
   #root {
     min-height: 100%;
-    min-height: 100dvh;
+    height: auto;
+    overflow-x: visible;
+    overflow-y: visible;
     background-color: var(--wb-bg);
     color: var(--wb-ink);
-    overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
     transition: background-color 180ms ease, color 180ms ease;
   }

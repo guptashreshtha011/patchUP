@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { App as CapacitorApp } from '@capacitor/app';
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
+import { CapacitorNfc, type NdefRecord } from '@capgo/capacitor-nfc';
 import {
   ArrowDown,
   ArrowLeft,
@@ -23,6 +24,7 @@ import {
   Landmark,
   LayoutGrid,
   Lock,
+  Nfc,
   Pencil,
   Plus,
   Receipt,
@@ -55,6 +57,12 @@ import {
 import { OutputPreviewModal } from '../components/OutputPreviewModal';
 import { Oct8Mark } from '../components/Oct8Mark';
 import { WalletCardFace, WalletCardMini } from '../components/vault/VaultCardArtwork';
+import {
+  buildTextRecord,
+  buildUriRecord,
+  decodeNdefRecord,
+  formatTagUid,
+} from '../utils/ndefUtils';
 import {
   formatMaskedIdentifier,
   MORE_ADD_PRESETS,
@@ -245,10 +253,17 @@ export default function VaultView({ onSendFileToTools }: VaultViewProps) {
   const [formExpiry, setFormExpiry] = useState('');
   const [formNotes, setFormNotes] = useState('');
   const [formPinned, setFormPinned] = useState(true);
+  const [formFromNfc, setFormFromNfc] = useState(false);
   const [formExistingAttachments, setFormExistingAttachments] = useState<VaultAttachmentMeta[]>([]);
   const [formFiles, setFormFiles] = useState<Array<{ file: File; label: 'Front' | 'Back' | 'Document' }>>([]);
   const [savingDoc, setSavingDoc] = useState(false);
   const [addModalError, setAddModalError] = useState<string | null>(null);
+
+  // NFC Scan / Write modal state
+  const [nfcModalMode, setNfcModalMode] = useState<'read' | 'write' | null>(null);
+  const [nfcShowSettingsBtn, setNfcShowSettingsBtn] = useState(false);
+  const nfcListenerRef = useRef<PluginListenerHandle | null>(null);
+  const pendingNfcWriteRef = useRef<NdefRecord[]>([]);
 
   // Change PIN modal state
   const [newPinLength, setNewPinLength] = useState<4 | 6>(4);
@@ -281,7 +296,35 @@ export default function VaultView({ onSendFileToTools }: VaultViewProps) {
     }
   }, []);
 
+  const stopVaultNfc = useCallback(async () => {
+    try {
+      if (nfcListenerRef.current) {
+        await nfcListenerRef.current.remove();
+        nfcListenerRef.current = null;
+      }
+      if (Capacitor.isNativePlatform()) {
+        await CapacitorNfc.stopScanning().catch(() => {});
+      }
+    } finally {
+      setNfcModalMode(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      void stopVaultNfc();
+    };
+  }, [stopVaultNfc]);
+
   // Register modals & subviews on global Android Back button stack
+  useEffect(() => {
+    if (!nfcModalMode) return;
+    return pushBackHandler(() => {
+      void stopVaultNfc();
+      return true;
+    });
+  }, [nfcModalMode, stopVaultNfc]);
+
   useEffect(() => {
     if (!selectedDoc) return;
     return pushBackHandler(() => {
@@ -463,7 +506,7 @@ export default function VaultView({ onSendFileToTools }: VaultViewProps) {
 
   // Lock body scroll while any Vault modal is open
   const anyVaultModalOpen =
-    showQuickEditModal || Boolean(selectedDoc) || showAddModal || showPinModal;
+    showQuickEditModal || Boolean(selectedDoc) || showAddModal || showPinModal || Boolean(nfcModalMode);
   useEffect(() => {
     if (!anyVaultModalOpen) return;
     const prevOverflow = document.body.style.overflow;
@@ -553,6 +596,8 @@ export default function VaultView({ onSendFileToTools }: VaultViewProps) {
     setFormExpiry('');
     setFormNotes('');
     setFormPinned(true);
+    setFormFromNfc(false);
+    setNfcShowSettingsBtn(false);
     setFormExistingAttachments([]);
     setFormFiles([]);
     setAddModalError(null);
@@ -572,6 +617,8 @@ export default function VaultView({ onSendFileToTools }: VaultViewProps) {
     setFormExpiry(doc.expiryDate ?? '');
     setFormNotes(doc.notes ?? '');
     setFormPinned(doc.pinnedQuickAccess !== false);
+    setFormFromNfc(Boolean(doc.fromNfc));
+    setNfcShowSettingsBtn(false);
     setFormExistingAttachments([...doc.attachments]);
     setFormFiles([]);
     setAddModalError(null);
@@ -606,6 +653,7 @@ export default function VaultView({ onSendFileToTools }: VaultViewProps) {
                 expiryDate: formExpiry || undefined,
                 notes: formNotes.trim() || undefined,
                 pinnedQuickAccess: formPinned,
+                fromNfc: formFromNfc || undefined,
                 attachments: [...formExistingAttachments, ...uploadedAttachments],
                 updatedAt: now,
               }
@@ -622,6 +670,7 @@ export default function VaultView({ onSendFileToTools }: VaultViewProps) {
           expiryDate: formExpiry || undefined,
           notes: formNotes.trim() || undefined,
           pinnedQuickAccess: formPinned,
+          fromNfc: formFromNfc || undefined,
           quickAccessOrder: records.length,
           attachments: uploadedAttachments,
           createdAt: now,
@@ -705,7 +754,7 @@ export default function VaultView({ onSendFileToTools }: VaultViewProps) {
       setCopiedKey(key);
       window.setTimeout(() => setCopiedKey((c) => (c === key ? null : c)), 1600);
     } catch (err) {
-      showToast('error', err instanceof Error ? err.message : 'Unable to copy to clipboard.');
+      showToast('error', friendlyError(err, 'Unable to copy to clipboard.'));
     }
   };
 
@@ -714,7 +763,7 @@ export default function VaultView({ onSendFileToTools }: VaultViewProps) {
       const saved = await saveOutputFile({ name, mimeType, data: file });
       showToast('success', `Saved to ${saved.location}`);
     } catch (err) {
-      showToast('error', err instanceof Error ? err.message : 'Failed to save attachment.');
+      showToast('error', friendlyError(err, 'Couldn’t save this file. Check phone storage and try again.'));
     }
   };
 
@@ -723,7 +772,239 @@ export default function VaultView({ onSendFileToTools }: VaultViewProps) {
       await shareToolOutput({ title, file: { name, mimeType, data: file } });
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') return;
-      showToast('error', err instanceof Error ? err.message : 'Failed to share attachment.');
+      showToast('error', friendlyError(err, 'Couldn’t share this file right now.'));
+    }
+  };
+
+  const checkVaultNfcReady = useCallback(async (): Promise<boolean> => {
+    setNfcShowSettingsBtn(false);
+    if (!Capacitor.isNativePlatform()) {
+      const msg = 'NFC scanning works on an NFC-enabled Android phone.';
+      setAddModalError(msg);
+      showToast('error', msg);
+      return false;
+    }
+    try {
+      const sup = await CapacitorNfc.isSupported();
+      if (!sup.supported) {
+        const msg = "Your phone doesn't support NFC, so you can't scan NFC tags here.";
+        setAddModalError(msg);
+        showToast('error', msg);
+        return false;
+      }
+      const statusRes = await CapacitorNfc.getStatus();
+      if (statusRes.status !== 'NFC_OK') {
+        const msg = 'NFC is turned off on your phone. Turn it on in Settings to scan a card or tag.';
+        setNfcShowSettingsBtn(true);
+        setAddModalError(msg);
+        showToast('error', msg);
+        return false;
+      }
+      return true;
+    } catch (err) {
+      const msg = friendlyError(err, "Couldn't check NFC right now. Try again.");
+      setAddModalError(msg);
+      showToast('error', msg);
+      return false;
+    }
+  }, [showToast]);
+
+  const handleStartNfcScanToAdd = async () => {
+    setAddModalError(null);
+    const ready = await checkVaultNfcReady();
+    if (!ready) return;
+
+    await stopVaultNfc();
+    setNfcModalMode('read');
+
+    try {
+      nfcListenerRef.current = await CapacitorNfc.addListener('nfcEvent', async (event) => {
+        const tag = event.tag;
+        const uid = formatTagUid(tag.id);
+        const rawRecords = tag.ndefMessage ?? [];
+
+        if (rawRecords.length > 0) {
+          const decoded = rawRecords.map(decodeNdefRecord);
+          const primary = decoded[0]?.parsed;
+          const rawCombinedText = decoded.map((d) => d.text).filter(Boolean).join('\n');
+
+          let nextTitle = 'NFC Tag';
+          let nextGroup: WalletGroupId = 'notes';
+          let nextCat: VaultCategoryId = 'other';
+          let nextSub = 'Pass / Tag';
+          let nextNumber = '';
+          let nextPin = '';
+          let nextExpiry = '';
+          const unmappedNotes: string[] = [];
+
+          // Helper to normalize MM/YY, MM/YYYY, or YYYY-MM-DD into <input type="date"> YYYY-MM-DD
+          const normalizeExpiryDate = (raw: string): string => {
+            const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw.trim());
+            if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+            const mmYyyy = /^(\d{1,2})[\/\-](\d{2,4})$/.exec(raw.trim());
+            if (mmYyyy) {
+              const mm = mmYyyy[1].padStart(2, '0');
+              const yr = mmYyyy[2].length === 2 ? `20${mmYyyy[2]}` : mmYyyy[2];
+              if (Number(mm) >= 1 && Number(mm) <= 12) return `${yr}-${mm}-01`;
+            }
+            return '';
+          };
+
+          if (primary?.type === 'upi') {
+            nextGroup = 'upi';
+            nextCat = 'other';
+            nextSub = 'UPI ID';
+            const payee = primary.fields.find((f) => f.label === 'Payee Name')?.value;
+            const upiId = primary.fields.find((f) => f.label === 'UPI ID')?.value;
+            nextTitle = payee || 'UPI NFC Tag';
+            nextNumber = upiId || primary.rawValue;
+            primary.fields.forEach((f) => {
+              if (f.label !== 'Payee Name' && f.label !== 'UPI ID') {
+                unmappedNotes.push(`${f.label}: ${f.value}`);
+              }
+            });
+          } else if (primary?.type === 'vcard') {
+            nextGroup = 'ids';
+            nextCat = 'identity';
+            nextSub = 'Contact Card';
+            const name = primary.fields.find((f) => f.label === 'Name')?.value;
+            const phone = primary.fields.find((f) => f.label === 'Phone')?.value;
+            const email = primary.fields.find((f) => f.label === 'Email')?.value;
+            nextTitle = name || 'Digital Business Card';
+            nextNumber = phone || email || uid;
+            primary.fields.forEach((f) => {
+              if (f.label !== 'Name' && f.label !== 'Phone') {
+                unmappedNotes.push(`${f.label}: ${f.value}`);
+              }
+            });
+          } else if (primary?.type === 'wifi') {
+            nextGroup = 'notes';
+            nextCat = 'other';
+            nextSub = 'Wi-Fi Pass';
+            const ssid = primary.fields.find((f) => f.label === 'Network (SSID)')?.value;
+            const pass = primary.fields.find((f) => f.label === 'Password')?.value;
+            nextTitle = ssid ? `Wi-Fi: ${ssid}` : 'Wi-Fi NFC Tag';
+            nextNumber = ssid || uid;
+            nextPin = pass || '';
+            const sec = primary.fields.find((f) => f.label === 'Security')?.value;
+            if (sec) unmappedNotes.push(`Security: ${sec}`);
+          } else if (primary?.type === 'url') {
+            nextGroup = 'notes';
+            nextCat = 'other';
+            nextSub = 'Link / Tag';
+            nextTitle = primary.title || 'NFC Link';
+            nextNumber = primary.rawValue;
+          } else {
+            // Structured key/value text or plain text (extract Card Number, Expiry, Holder/Title, PIN)
+            nextTitle = primary?.title && primary.title !== 'Plain Text' ? primary.title : 'NFC Tag';
+            const lines = rawCombinedText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+            for (const line of lines) {
+              const kv = /^([^:]{2,24}):\s*(.+)$/.exec(line);
+              if (kv) {
+                const k = kv[1].toLowerCase();
+                const v = kv[2].trim();
+                if (/name|holder|title|label|issuer|bank|company/.test(k) && nextTitle === 'NFC Tag') {
+                  nextTitle = v;
+                } else if (/card|number|id|upi|account|code/.test(k) && !nextNumber) {
+                  nextNumber = v;
+                } else if (/expir|valid/.test(k) && !nextExpiry) {
+                  const norm = normalizeExpiryDate(v);
+                  if (norm) nextExpiry = norm;
+                  else unmappedNotes.push(line);
+                } else if (/pin|cvv|pass/.test(k) && !nextPin) {
+                  nextPin = v;
+                } else {
+                  unmappedNotes.push(line);
+                }
+              } else {
+                const cardMatch = /\b(?:\d[ -]*?){12,19}\b/.exec(line);
+                const expMatch = /\b(0?[1-9]|1[0-2])[\/\-](\d{2}|\d{4})\b/.exec(line);
+                if (cardMatch && !nextNumber) {
+                  nextNumber = cardMatch[0].replace(/\s+/g, ' ').trim();
+                  nextGroup = 'cards';
+                  nextCat = 'cards';
+                  nextSub = 'Credit Card';
+                } else if (expMatch && !nextExpiry) {
+                  nextExpiry = normalizeExpiryDate(expMatch[0]);
+                } else {
+                  unmappedNotes.push(line);
+                }
+              }
+            }
+            if (!nextNumber) nextNumber = rawCombinedText || uid;
+          }
+
+          setFormGroup(nextGroup);
+          setFormCategory(nextCat);
+          setFormSubType(nextSub);
+          setFormTitle(nextTitle);
+          setFormNumber(nextNumber);
+          setFormPinOrCode(nextPin);
+          setFormExpiry(nextExpiry);
+          setFormNotes(unmappedNotes.join('\n'));
+          setFormFromNfc(true);
+          showToast('success', 'NFC tag read! Review and save below.');
+        } else {
+          // Contactless payment / transit / non-NDEF card
+          const cleanUid = uid !== 'Unknown UID' ? uid.replace(/:/g, '') : '';
+          const shortUid = cleanUid ? cleanUid.slice(-4) : '';
+          setFormGroup('cards');
+          setFormCategory('cards');
+          setFormSubType('Credit Card');
+          setFormTitle(shortUid ? `Contactless Card (UID •••• ${shortUid})` : 'Contactless Card');
+          setFormNumber(uid !== 'Unknown UID' ? `NFC-UID-${uid}` : '');
+          setFormPinOrCode('');
+          setFormExpiry('');
+          setFormNotes(
+            "For security, contactless bank cards don't share full card numbers, expiry, or CVV over NFC. Update the details above if needed."
+          );
+          setFormFromNfc(true);
+          showToast('success', 'Card detected! Update the details above if needed.');
+        }
+
+        await stopVaultNfc();
+      });
+
+      await CapacitorNfc.startScanning();
+    } catch (err) {
+      await stopVaultNfc();
+      const msg = friendlyError(err, "Couldn't start NFC scanning. Try again.");
+      setAddModalError(msg);
+      showToast('error', msg);
+    }
+  };
+
+  const handleStartNfcWrite = async (doc: VaultDocumentRecord) => {
+    const ready = await checkVaultNfcReady();
+    if (!ready) return;
+
+    const payload = (doc.numberValue || doc.notes || doc.title).trim();
+    const isUri = /^(https?:\/\/|upi:\/\/|tel:|mailto:)/i.test(payload);
+    pendingNfcWriteRef.current = [
+      isUri ? buildUriRecord(payload) : buildTextRecord(`${doc.title}: ${payload}`),
+    ];
+
+    await stopVaultNfc();
+    setNfcModalMode('write');
+
+    try {
+      nfcListenerRef.current = await CapacitorNfc.addListener('nfcEvent', async () => {
+        try {
+          await CapacitorNfc.write({
+            records: pendingNfcWriteRef.current,
+            allowFormat: true,
+          });
+          showToast('success', 'Written to NFC tag!');
+        } catch (err) {
+          showToast('error', friendlyError(err, "Couldn't write to this NFC tag. Make sure it isn't locked."));
+        } finally {
+          await stopVaultNfc();
+        }
+      });
+      await CapacitorNfc.startScanning();
+    } catch (err) {
+      await stopVaultNfc();
+      showToast('error', friendlyError(err, "Couldn't start NFC writing. Try again."));
     }
   };
 
@@ -1692,15 +1973,42 @@ export default function VaultView({ onSendFileToTools }: VaultViewProps) {
               );
             })}
 
-            {/* Edit / Delete Actions */}
-            <div className="flex items-center gap-2 pt-1">
+            {addModalError && (
+              <div
+                role="alert"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-[1.5px] border-rose-500 bg-rose-100 px-3 py-2 text-xs font-bold text-rose-900 dark:bg-rose-500/20 dark:text-rose-200"
+              >
+                <span className="min-w-0 flex-1">{addModalError}</span>
+                {nfcShowSettingsBtn && (
+                  <button
+                    type="button"
+                    onClick={() => void CapacitorNfc.showSettings()}
+                    className="wb-btn-accent shrink-0 rounded-full px-3 py-1 text-[10.5px] font-black"
+                  >
+                    Open NFC Settings
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* Edit / Write NFC / Delete Actions */}
+            <div className="flex flex-wrap items-center gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => openEditModal(selectedDoc)}
-                className="wb-card-sm wb-press flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl text-xs font-extrabold wb-ink"
+                className="wb-card-sm wb-press flex h-11 min-w-[100px] flex-1 items-center justify-center gap-1.5 rounded-xl text-xs font-extrabold wb-ink"
               >
                 <Pencil className="h-4 w-4 text-blue-600" /> Edit Card
               </button>
+              {selectedDoc.category !== 'cards' && (selectedDoc.numberValue || selectedDoc.notes) && (
+                <button
+                  type="button"
+                  onClick={() => void handleStartNfcWrite(selectedDoc)}
+                  className="wb-card-sm wb-press flex h-11 min-w-[120px] flex-1 items-center justify-center gap-1.5 rounded-xl text-xs font-extrabold wb-ink"
+                >
+                  <Nfc className="h-4 w-4 text-orange-500" /> Write NFC
+                </button>
+              )}
               {!confirmDelete ? (
                 <button
                   type="button"
@@ -1883,6 +2191,14 @@ export default function VaultView({ onSendFileToTools }: VaultViewProps) {
                   </button>
                 </div>
 
+                <button
+                  type="button"
+                  onClick={() => void handleStartNfcScanToAdd()}
+                  className="wb-card-sm wb-press flex h-10 w-full items-center justify-center gap-1.5 rounded-xl text-xs font-extrabold wb-ink"
+                >
+                  <Nfc className="h-4 w-4 text-orange-500" /> Scan NFC Card / Tag
+                </button>
+
                 {formExistingAttachments.map((att) => (
                   <div
                     key={att.id}
@@ -1921,9 +2237,18 @@ export default function VaultView({ onSendFileToTools }: VaultViewProps) {
               {addModalError && (
                 <div
                   role="alert"
-                  className="rounded-xl border-[1.5px] border-rose-500 bg-rose-100 px-3 py-2 text-xs font-bold text-rose-900 dark:bg-rose-500/20 dark:text-rose-200"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-[1.5px] border-rose-500 bg-rose-100 px-3 py-2 text-xs font-bold text-rose-900 dark:bg-rose-500/20 dark:text-rose-200"
                 >
-                  {addModalError}
+                  <span className="min-w-0 flex-1">{addModalError}</span>
+                  {nfcShowSettingsBtn && (
+                    <button
+                      type="button"
+                      onClick={() => void CapacitorNfc.showSettings()}
+                      className="wb-btn-accent shrink-0 rounded-full px-3 py-1 text-[10.5px] font-black"
+                    >
+                      Open NFC Settings
+                    </button>
+                  )}
                 </div>
               )}
 
@@ -1941,6 +2266,42 @@ export default function VaultView({ onSendFileToTools }: VaultViewProps) {
                     : 'Save Locally'}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================================================================== */}
+      {/* NFC Tap-to-Add / Write Prompt Modal                                */}
+      {/* ================================================================== */}
+      {nfcModalMode && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="NFC Scanner"
+          className="animate-modal-fade fixed inset-0 z-[60] flex items-end justify-center bg-black/65 p-4 backdrop-blur-sm sm:items-center"
+        >
+          <div className="animate-modal-sheet wb-card w-full max-w-xs space-y-4 rounded-3xl p-6 text-center">
+            <div className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border-[2px] border-[var(--wb-border)] bg-amber-300 text-zinc-950 shadow-[3px_3px_0px_var(--wb-shadow)]">
+              <span className="absolute inset-0 animate-ping rounded-2xl bg-orange-400/35" />
+              <Nfc className="relative h-7 w-7" strokeWidth={2.3} />
+            </div>
+            <div>
+              <h3 className="text-base font-black wb-ink">
+                {nfcModalMode === 'write' ? 'Ready to Write NFC Tag' : 'Ready to Scan NFC'}
+              </h3>
+              <p className="mt-1 text-xs font-medium leading-relaxed wb-muted">
+                {nfcModalMode === 'write'
+                  ? 'Hold a blank NFC sticker or card against the back of your phone…'
+                  : 'Hold your card, tag, or keychain against the back of your phone…'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void stopVaultNfc()}
+              className="wb-card-sm wb-press h-11 w-full rounded-xl text-xs font-extrabold wb-ink"
+            >
+              Cancel
+            </button>
           </div>
         </div>
       )}

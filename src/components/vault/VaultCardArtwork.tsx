@@ -1,4 +1,4 @@
-import { Check, Copy, Eye, EyeOff, KeyRound, Paperclip, ShieldCheck } from 'lucide-react';
+import { Check, Copy, Eye, EyeOff, KeyRound, Nfc, Paperclip, ShieldCheck } from 'lucide-react';
 import type { VaultDocumentRecord } from '../../engines/vaultEngine';
 import { formatMaskedIdentifier, getWalletCardTheme } from './walletStyle';
 
@@ -80,6 +80,14 @@ export function WalletCardFace({
               ) : null}
               {theme.label}
             </span>
+            {record.fromNfc && (
+              <span
+                className={`inline-flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[9.5px] font-black tracking-wide ${theme.badgeClass}`}
+              >
+                <Nfc className="h-2.5 w-2.5" />
+                NFC
+              </span>
+            )}
             {record.attachments.length > 0 && (
               <span
                 className={`inline-flex items-center gap-0.5 rounded-full border px-1.5 py-0.5 text-[10px] font-bold ${theme.badgeClass}`}

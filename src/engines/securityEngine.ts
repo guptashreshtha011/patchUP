@@ -131,7 +131,7 @@ export function encryptAes256(plaintext: string, secretKey: string): ToolResult 
     filename: 'encrypted.txt',
     text: cipher,
     meta: [
-      { label: 'Cipher', value: 'AES-256' },
+      { label: 'Protection', value: 'Password Locked' },
       { label: 'Chars', value: String(cipher.length) },
     ],
   };
@@ -143,14 +143,14 @@ export function decryptAes256(ciphertext: string, secretKey: string): ToolResult
   const bytes = CryptoJS.AES.decrypt(ciphertext.trim(), secretKey);
   const plain = bytes.toString(CryptoJS.enc.Utf8);
   if (!plain) {
-    throw new Error('Decryption failed. Check your key and ciphertext.');
+    throw new Error('Couldn’t unlock this text. Check your password and try again.');
   }
   return {
     type: 'text',
     filename: 'decrypted.txt',
     text: plain,
     meta: [
-      { label: 'Cipher', value: 'AES-256' },
+      { label: 'Protection', value: 'Unlocked' },
       { label: 'Chars', value: String(plain.length) },
     ],
   };

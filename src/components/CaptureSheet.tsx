@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { App as CapApp } from '@capacitor/app';
 import { BarcodeFormat, BarcodeScanner } from '@capacitor-mlkit/barcode-scanning';
 import { Camera as CapCamera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
@@ -300,7 +301,7 @@ export default function CaptureSheet({ open, onClose }: CaptureSheetProps) {
     }
   }, []);
 
-  // Ensure live camera scanner stops cleanly on close or unmount
+  // Ensure live camera scanner stops cleanly on close, background, or unmount
   useEffect(() => {
     if (!open) {
       void stopLiveScan();
@@ -309,6 +310,30 @@ export default function CaptureSheet({ open, onClose }: CaptureSheetProps) {
       void stopLiveScan();
     };
   }, [open, stopLiveScan]);
+
+  useEffect(() => {
+    if (!qrScanning) return;
+    const onVisChange = () => {
+      if (document.visibilityState === 'hidden') {
+        void stopLiveScan();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisChange);
+
+    let handle: PluginListenerHandle | null = null;
+    if (Capacitor.isNativePlatform()) {
+      void CapApp.addListener('appStateChange', ({ isActive }) => {
+        if (!isActive) void stopLiveScan();
+      }).then((h) => {
+        handle = h;
+      });
+    }
+
+    return () => {
+      document.removeEventListener('visibilitychange', onVisChange);
+      if (handle) void handle.remove();
+    };
+  }, [qrScanning, stopLiveScan]);
 
   // Stop active scan when switching away from Scan QR mode
   useEffect(() => {
@@ -781,13 +806,26 @@ export default function CaptureSheet({ open, onClose }: CaptureSheetProps) {
     try {
       const res = await buildScannerPdfResult();
       if (action === 'preview') {
-        setPreviewResult(res);
+        setPreviewResult((prev) => {
+          if (prev?.file?.previewUrl && prev.file.previewUrl !== stampedPreviewUrl) {
+            URL.revokeObjectURL(prev.file.previewUrl);
+          }
+          return res;
+        });
         setPreviewOpen(true);
       } else if (action === 'save' && res.file) {
-        const saved = await saveOutputFile(res.file);
-        showToast('success', `Saved to ${saved.location}`);
+        try {
+          const saved = await saveOutputFile(res.file);
+          showToast('success', `Saved to ${saved.location}`);
+        } finally {
+          if (res.file.previewUrl) URL.revokeObjectURL(res.file.previewUrl);
+        }
       } else if (action === 'share') {
-        await shareToolOutput({ title: 'Scanned PDF', file: res.file });
+        try {
+          await shareToolOutput({ title: 'Scanned PDF', file: res.file });
+        } finally {
+          if (res.file?.previewUrl) URL.revokeObjectURL(res.file.previewUrl);
+        }
       }
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') return;
@@ -1346,7 +1384,7 @@ export default function CaptureSheet({ open, onClose }: CaptureSheetProps) {
             ? () => {
                 void saveOutputFile(previewResult.file!)
                   .then((saved) => showToast('success', `Saved to ${saved.location}`))
-                  .catch((err) => showToast('error', err instanceof Error ? err.message : 'Save failed.'));
+                  .catch((err) => showToast('error', friendlyError(err, 'Couldn’t save this file. Check phone storage and try again.')));
               }
             : undefined
         }
@@ -1356,7 +1394,7 @@ export default function CaptureSheet({ open, onClose }: CaptureSheetProps) {
                 void shareToolOutput({ title: previewResult.file!.name, file: previewResult.file })
                   .catch((err) => {
                     if (err instanceof Error && err.name === 'AbortError') return;
-                    showToast('error', err instanceof Error ? err.message : 'Share failed.');
+                    showToast('error', friendlyError(err, 'Couldn’t share this file right now.'));
                   });
               }
             : undefined

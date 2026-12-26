@@ -121,23 +121,17 @@ export const pdfTools: UtilityTool[] = [
   {
     id: 'pdf-delete-pages',
     title: 'Delete PDF Pages',
-    description: 'Remove unwanted pages from a PDF by page number or range.',
+    description: 'Tap page thumbnails visually to remove unwanted pages from any PDF.',
     category: 'pdf',
     icon: 'FileMinus',
     acceptedMimeTypes: PDF_MIME,
-    keywords: ['remove', 'drop', 'trim', 'pages'],
-    outputType: 'file',
-    actionLabel: 'Delete Pages',
-    inputs: [
-      { id: 'file', type: 'file', label: 'PDF file', accept: 'application/pdf,.pdf', required: true },
-      { id: 'range', type: 'text', label: 'Pages to remove', placeholder: 'e.g. 2, 4-5', required: true },
-    ],
-    loadProcessor: () =>
-      loadPdfEngine().then((m) => (ctx) => {
-        const file = ctx.getFile('file');
-        if (!file) throw new Error('Select a PDF file.');
-        return m.deletePdfPages(file, ctx.getString('range'));
-      }),
+    keywords: ['remove', 'drop', 'trim', 'pages', 'delete'],
+    outputType: 'preview',
+    inputs: [],
+    loadProcessor: async () => async () => {
+      throw new Error('Use the visual page picker above.');
+    },
+    customComponent: () => import('../components/interactive/PdfDeletePages'),
   },
   {
     id: 'pdf-rotate-custom',
