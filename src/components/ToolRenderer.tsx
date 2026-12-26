@@ -712,6 +712,7 @@ export function ToolRenderer({
                       onChange={(e) => updateValue(field.id, Number(e.target.value))}
                       style={{
                         background: `linear-gradient(to right, #f97316 0%, #f59e0b ${percent}%, var(--wb-surface) ${percent}%)`,
+                        ['--slider-pct' as string]: `${percent}%`,
                       }}
                       className="wb-slider w-full cursor-pointer"
                     />
